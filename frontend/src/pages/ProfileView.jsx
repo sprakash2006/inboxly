@@ -90,8 +90,8 @@ const Field = ({ label, error, children }) => (
   </div>
 );
 
-const FInput = ({ value, onChange, placeholder, disabled = false, type = 'text', error = false, style: ex = {} }) => (
-  <input type={type} value={value ?? ''} onChange={onChange} placeholder={placeholder} disabled={disabled}
+const FInput = ({ value, onChange, placeholder, disabled = false, type = 'text', error = false, maxLength = 128, style: ex = {} }) => (
+  <input type={type} value={value ?? ''} onChange={onChange} placeholder={placeholder} disabled={disabled} maxLength={maxLength}
     style={{ width: '100%', padding: '9px 12px', borderRadius: 8, background: 'rgba(15,23,42,0.04)', border: `1px solid ${error ? '#dc2626' : 'var(--bd)'}`, color: 'var(--t1)', fontSize: 13, fontFamily: "'Manrope',sans-serif", outline: 'none', boxSizing: 'border-box', opacity: disabled ? 0.6 : 1, cursor: disabled ? 'not-allowed' : 'text', ...ex }}
     onFocus={e => e.target.style.borderColor = error ? '#dc2626' : 'var(--gbd)'}
     onBlur={e => e.target.style.borderColor = error ? '#dc2626' : 'var(--bd)'} />
@@ -630,20 +630,20 @@ export default function ProfileView() {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                       <div className="cf-personal-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px 20px' }}>
                         <Field label="First Name" error={fieldErrors.firstName}>
-                          <FInput value={form.firstName} onChange={e => updateField('firstName', e.target.value)} placeholder="First name" error={!!fieldErrors.firstName} />
+                          <FInput value={form.firstName} onChange={e => updateField('firstName', e.target.value)} maxLength={50} placeholder="First name" error={!!fieldErrors.firstName} />
                         </Field>
                         <Field label="Last Name" error={fieldErrors.lastName}>
-                          <FInput value={form.lastName} onChange={e => updateField('lastName', e.target.value)} placeholder="Last name" error={!!fieldErrors.lastName} />
+                          <FInput value={form.lastName} onChange={e => updateField('lastName', e.target.value)} maxLength={49} placeholder="Last name" error={!!fieldErrors.lastName} />
                         </Field>
                         <Field label="Email"><FInput value={profile.email} onChange={() => {}} disabled /></Field>
                         <Field label="Phone Number" error={fieldErrors.phone}>
-                          <FInput value={form.phone} onChange={e => updateField('phone', e.target.value)} placeholder="+91 98765 43210" error={!!fieldErrors.phone} />
+                          <FInput value={form.phone} onChange={e => updateField('phone', e.target.value)} maxLength={30} placeholder="+91 98765 43210" error={!!fieldErrors.phone} />
                         </Field>
                         <Field label="Job Title" error={fieldErrors.jobTitle}>
-                          <FInput value={form.jobTitle} onChange={e => updateField('jobTitle', e.target.value)} placeholder="e.g. Marketing Lead" error={!!fieldErrors.jobTitle} />
+                          <FInput value={form.jobTitle} onChange={e => updateField('jobTitle', e.target.value)} maxLength={100} placeholder="e.g. Marketing Lead" error={!!fieldErrors.jobTitle} />
                         </Field>
                         <Field label="Company" error={fieldErrors.company}>
-                          <FInput value={form.company} onChange={e => updateField('company', e.target.value)} placeholder="Company name" error={!!fieldErrors.company} />
+                          <FInput value={form.company} onChange={e => updateField('company', e.target.value)} maxLength={100} placeholder="Company name" error={!!fieldErrors.company} />
                         </Field>
                         <Field label="Time Zone">
                           <FSelect value={form.timezone} onChange={e => setForm(f => ({ ...f, timezone: e.target.value }))}>

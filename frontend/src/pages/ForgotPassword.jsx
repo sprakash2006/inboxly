@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { I } from '../components/Icons.jsx';
 import { Btn } from '../components/Btn.jsx';
 import { navigate } from '../App.jsx';
+import { validateEmail, validatePassword, PASSWORD_HINT } from '../lib/validation.js';
 
 // Two-step, OTP-verified password reset — mirrors Register.jsx's signup flow.
 // Step 1 emails a 6-digit code; step 2 verifies it and sets the new password.
@@ -36,7 +37,8 @@ export default function ForgotPassword() {
 
   const submitEmail = async (e) => {
     e.preventDefault();
-    if (!email.trim()) { setErrMsg('Enter your email address.'); setStatus('error'); return; }
+    const emailError = validateEmail(email);
+    if (emailError) { setErrMsg(emailError); setStatus('error'); return; }
     setStatus('loading'); setErrMsg('');
     try {
       const res = await fetch('/api/v1/auth/forgot-password', {
@@ -64,7 +66,8 @@ export default function ForgotPassword() {
   const submitReset = async (e) => {
     e.preventDefault();
     if (!/^\d{6}$/.test(code)) { setErrMsg('Enter the 6-digit code.'); setStatus('error'); return; }
-    if (newPassword.length < 8) { setErrMsg('Password must be at least 8 characters.'); setStatus('error'); return; }
+    const passwordError = validatePassword(newPassword, 'New password');
+    if (passwordError) { setErrMsg(passwordError); setStatus('error'); return; }
     if (newPassword !== confirmPassword) { setErrMsg('Passwords do not match.'); setStatus('error'); return; }
     setStatus('loading'); setErrMsg('');
     try {
@@ -99,7 +102,7 @@ export default function ForgotPassword() {
             <form onSubmit={submitEmail} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--t1)', marginBottom: '7px' }}>Email address</label>
-                <input type="email" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)}
+                <input type="email" maxLength={254} autoComplete="email" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)}
                   style={inp('email')} onFocus={() => setFocus('email')} onBlur={() => setFocus('')} required />
               </div>
               <Btn type="submit" disabled={status === 'loading'} style={{ justifyContent: 'center', boxShadow: status === 'loading' ? 'none' : 'var(--glow)' }}>
@@ -134,12 +137,12 @@ export default function ForgotPassword() {
                   />
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--t1)', marginBottom: '7px' }}>New password</label>
-                    <input type="password" placeholder="At least 8 characters" value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
+                    <input type="password" maxLength={128} autoComplete="new-password" placeholder={PASSWORD_HINT} value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
                       style={inp('newPassword')} onFocus={() => setFocus('newPassword')} onBlur={() => setFocus('')} required />
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--t1)', marginBottom: '7px' }}>Confirm new password</label>
-                    <input type="password" placeholder="Re-enter password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
+                    <input type="password" maxLength={128} autoComplete="new-password" placeholder="Re-enter password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
                       style={inp('confirmPassword')} onFocus={() => setFocus('confirmPassword')} onBlur={() => setFocus('')} required />
                   </div>
                   <Btn type="submit" disabled={status === 'loading'} style={{ justifyContent: 'center', boxShadow: status === 'loading' ? 'none' : 'var(--glow)' }}>

@@ -171,6 +171,30 @@ export const adminFetch = (path, opts = {}) => {
 
 export const apiFetch = authedFetch;
 
+// API routes normally answer JSON.  A reverse proxy, a restarted dev server,
+// or a misconfigured upstream can still return an empty/non-JSON body.  Do
+// not leak a low-level "Unexpected end of JSON input" error into a form; give
+// the caller a message that tells the user what actually happened instead.
+export async function readApiJson(response) {
+  const body = await response.text();
+  if (!body.trim()) {
+    throw new Error(
+      response.ok
+        ? 'The server completed the request but returned no data. Please refresh and try again.'
+        : `The server returned an empty error response (${response.status}). Please try again.`,
+    );
+  }
+  try {
+    return JSON.parse(body);
+  } catch {
+    throw new Error(
+      response.ok
+        ? 'The server returned an invalid response. Please refresh and try again.'
+        : `The server returned an invalid error response (${response.status}). Please try again.`,
+    );
+  }
+}
+
 // Downloads a workspace-scoped file (invoice, CSV export) through the
 // authenticated fetch path. A plain <a href> can't be used because every API
 // route needs the Authorization header, so the response is pulled down as a

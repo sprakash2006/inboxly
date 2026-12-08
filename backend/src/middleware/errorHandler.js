@@ -24,6 +24,16 @@ export function errorHandler(err, req, res, next) {
     return res.status(400).json({ error: readable, message: readable, details: err.flatten().fieldErrors });
   }
 
+  // body-parser's own errors: malformed JSON, an oversized body or a wrong
+  // charset. Its messages describe the parser's internals ("Unexpected end of
+  // JSON input"), so answer with a fixed, readable one instead.
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'The request body is not valid JSON' });
+  }
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'The request body is too large' });
+  }
+
   if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
     return res.status(401).json({ error: 'Invalid or expired token' });
   }

@@ -24,7 +24,8 @@ export async function undeploy(req, res) {
   res.json(await svc.undeployAgent(req.params.workspaceId));
 }
 export async function test(req, res) {
-  const sample = (req.body?.message || '').trim();
+  const sample = String(req.body?.message ?? '').trim();
+  if (sample.length > 1000) return res.status(400).json({ error: 'The test message must be at most 1000 characters' });
   if (!sample) return res.status(400).json({ error: 'message is required' });
   const mode = req.body?.mode === 'campaign' ? 'campaign' : 'general';
   res.json(await svc.testAgent(req.params.workspaceId, sample, { mode, campaignId: req.body?.campaignId || null }));

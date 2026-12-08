@@ -60,7 +60,7 @@ export async function authenticateStreamToken(req, res, next) {
 
   let payload;
   try {
-    payload = jwt.verify(token, streamKey(), { audience: STREAM_TOKEN_AUDIENCE });
+    payload = jwt.verify(token, streamKey(), { audience: STREAM_TOKEN_AUDIENCE, algorithms: ['HS256'] });
   } catch {
     return res.status(401).json({ error: 'Invalid or expired stream token' });
   }

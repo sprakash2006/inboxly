@@ -191,7 +191,7 @@ export default function ContactDetailsPanel({ contactId, onClose, onContactUpdat
             <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 9, borderBottom: '1px solid var(--bd)' }}>
               <Avatar name={contact.name} size={52} />
               {editing ? (
-                <input value={draft.name} onChange={e => setDraft(d => ({ ...d, name: e.target.value }))}
+                <input maxLength={120} value={draft.name} onChange={e => setDraft(d => ({ ...d, name: e.target.value }))}
                   placeholder="Contact name" style={{ ...inputStyle, textAlign: 'center' }} />
               ) : (
                 <p style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, fontSize: 15, color: 'var(--t1)', textAlign: 'center', wordBreak: 'break-word' }}>{contact.name}</p>
@@ -226,7 +226,7 @@ export default function ContactDetailsPanel({ contactId, onClose, onContactUpdat
               {editing ? (
                 <>
                   <p style={{ fontSize: 10.5, color: 'var(--t3)', marginBottom: 3 }}>Email</p>
-                  <input value={draft.email} onChange={e => setDraft(d => ({ ...d, email: e.target.value }))}
+                  <input type="email" maxLength={254} value={draft.email} onChange={e => setDraft(d => ({ ...d, email: e.target.value }))}
                     placeholder="name@example.com" style={inputStyle} />
                   <div style={{ display: 'flex', gap: 7, marginTop: 10 }}>
                     <Btn size="sm" onClick={saveEdit} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Btn>
@@ -256,7 +256,7 @@ export default function ContactDetailsPanel({ contactId, onClose, onContactUpdat
                 ))}
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
-                <input value={newTag} onChange={e => setNewTag(e.target.value)} onKeyDown={e => e.key === 'Enter' && addTag()}
+                <input maxLength={50} value={newTag} onChange={e => setNewTag(e.target.value)} onKeyDown={e => e.key === 'Enter' && addTag()}
                   placeholder="Add a tag…" style={{ ...inputStyle, flex: 1 }} />
                 <Btn size="sm" variant="outline" onClick={addTag} disabled={saving || !newTag.trim()}>Add</Btn>
               </div>

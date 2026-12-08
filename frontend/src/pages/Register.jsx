@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { I } from '../components/Icons.jsx';
 import { Btn } from '../components/Btn.jsx';
-import { validateMeaningfulText } from '../lib/validation.js';
+import { validateMeaningfulText, validateEmail, validatePassword, PASSWORD_HINT } from '../lib/validation.js';
 import { navigate } from '../App.jsx';
 import { ROLE_LABELS } from '../lib/permissions.js';
 
@@ -77,7 +77,10 @@ export default function Register({ onNav }) {
     if (!form.name || !form.email || !form.password || !form.confirmPassword) { setErrMsg('Please fill in all fields.'); setStatus('error'); return; }
     const nameError = validateMeaningfulText(form.name, 'Full name');
     if (nameError) { setErrMsg(nameError); setStatus('error'); return; }
-    if (form.password.length < 8) { setErrMsg('Password must be at least 8 characters.'); setStatus('error'); return; }
+    const emailError = validateEmail(form.email);
+    if (emailError) { setErrMsg(emailError); setStatus('error'); return; }
+    const passwordError = validatePassword(form.password);
+    if (passwordError) { setErrMsg(passwordError); setStatus('error'); return; }
     if (form.password !== form.confirmPassword) { setErrMsg('Passwords do not match.'); setStatus('error'); return; }
     setStatus('loading'); setErrMsg('');
     try {
@@ -186,18 +189,18 @@ export default function Register({ onNav }) {
               <form onSubmit={submitDetails} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--t1)', marginBottom: '7px' }}>Full name</label>
-                  <input type="text" name="name" placeholder="Jane Doe" value={form.name} onChange={change} style={inp('name')} onFocus={() => setFocus('name')} onBlur={() => setFocus('')} required />
+                  <input type="text" name="name" maxLength={100} autoComplete="name" placeholder="Jane Doe" value={form.name} onChange={change} style={inp('name')} onFocus={() => setFocus('name')} onBlur={() => setFocus('')} required />
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--t1)', marginBottom: '7px' }}>Email address</label>
                   {/* Locked only when the invite names an address. A shared
                       link doesn't, so the field stays editable. */}
-                  <input type="email" name="email" placeholder="you@company.com" value={form.email} onChange={change} style={{ ...inp('email'), ...(inviteInfo?.email ? { opacity: 0.6, cursor: 'not-allowed' } : {}) }} onFocus={() => setFocus('email')} onBlur={() => setFocus('')} readOnly={!!inviteInfo?.email} required />
+                  <input type="email" name="email" maxLength={254} autoComplete="email" placeholder="you@company.com" value={form.email} onChange={change} style={{ ...inp('email'), ...(inviteInfo?.email ? { opacity: 0.6, cursor: 'not-allowed' } : {}) }} onFocus={() => setFocus('email')} onBlur={() => setFocus('')} readOnly={!!inviteInfo?.email} required />
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--t1)', marginBottom: '7px' }}>Password</label>
                   <div style={{ position: 'relative' }}>
-                    <input type={showPass ? 'text' : 'password'} name="password" placeholder="At least 8 characters" value={form.password} onChange={change} style={inp('password')} onFocus={() => setFocus('password')} onBlur={() => setFocus('')} required />
+                    <input type={showPass ? 'text' : 'password'} name="password" maxLength={128} autoComplete="new-password" placeholder={PASSWORD_HINT} value={form.password} onChange={change} style={inp('password')} onFocus={() => setFocus('password')} onBlur={() => setFocus('')} required />
                     <span onClick={() => setShowPass(!showPass)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', cursor: 'pointer' }}>
                       <I n="eye" s={15} c="var(--t3)" />
                     </span>
@@ -205,7 +208,7 @@ export default function Register({ onNav }) {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--t1)', marginBottom: '7px' }}>Confirm password</label>
-                  <input type={showPass ? 'text' : 'password'} name="confirmPassword" placeholder="Re-enter your password" value={form.confirmPassword} onChange={change} style={inp('confirmPassword')} onFocus={() => setFocus('confirmPassword')} onBlur={() => setFocus('')} required />
+                  <input type={showPass ? 'text' : 'password'} name="confirmPassword" maxLength={128} autoComplete="new-password" placeholder="Re-enter your password" value={form.confirmPassword} onChange={change} style={inp('confirmPassword')} onFocus={() => setFocus('confirmPassword')} onBlur={() => setFocus('')} required />
                 </div>
                 <Btn type="submit" disabled={status === 'loading'} style={{ justifyContent: 'center', boxShadow: status === 'loading' ? 'none' : 'var(--glow)' }}>
                   {status === 'loading' ? 'Sending code…' : <>Continue <I n="arrow" s={14} c="#0a0b0e" /></>}

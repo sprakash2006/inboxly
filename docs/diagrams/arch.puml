@@ -1,0 +1,79 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #333333
+skinparam componentStyle uml2
+skinparam ComponentBackgroundColor #F7F7F7
+skinparam ComponentBorderColor #222222
+skinparam PackageBorderColor #0E8C7F
+skinparam PackageFontColor #0E8C7F
+skinparam NodeBorderColor #222222
+skinparam NodeBackgroundColor #FFFFFF
+skinparam CloudBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #E6F3F1
+skinparam DatabaseBorderColor #0E8C7F
+skinparam ActorBorderColor #222222
+skinparam ParticipantBackgroundColor #F7F7F7
+skinparam ParticipantBorderColor #222222
+skinparam SequenceLifeLineBorderColor #999999
+skinparam ActivityBackgroundColor #F7F7F7
+skinparam ActivityBorderColor #222222
+skinparam ActivityDiamondBackgroundColor #E6F3F1
+skinparam ActivityDiamondBorderColor #0E8C7F
+skinparam StateBackgroundColor #F7F7F7
+skinparam StateBorderColor #222222
+skinparam ClassBackgroundColor #F7F7F7
+skinparam ClassBorderColor #222222
+skinparam ClassHeaderBackgroundColor #E6F3F1
+skinparam UsecaseBackgroundColor #E6F3F1
+skinparam UsecaseBorderColor #0E8C7F
+skinparam RectangleBorderColor #222222
+skinparam RectangleBackgroundColor #F7F7F7
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #0E8C7F
+left to right direction
+package "Presentation tier" {
+  [React 18 SPA\n37 lazy-loaded pages] as SPA
+  [External app\ninboxly SDK] as SDK
+}
+package "Application tier: Node.js 22 / Express 5" {
+  [Middleware chain\nHelmet headers, CORS, rate limit\nJWT / API-key auth, workspace context\nRBAC, Zod validation] as MW
+  [Routers\n45 modules, 431 handlers] as RT
+  [Services\n90 modules, business logic] as SV
+  [SSE endpoint\nreal-time events] as SSE
+}
+package "Asynchronous tier: 8 BullMQ workers" {
+  [webhooks, campaigns\nworkflows, agent\nemails, email-campaigns\noutgoing-webhooks, billing] as WK
+}
+package "Data tier" {
+  database "PostgreSQL\n86 Prisma models" as PG
+  database "Redis\nqueues, locks, counters\npub/sub" as RD
+}
+package "External services" {
+  [Meta WhatsApp\nCloud API] as META
+  [Google Gemini] as GEM
+  [SMTP (Gmail)] as SMTP
+  [Razorpay] as RZP
+}
+SPA --> MW : HTTPS + JWT
+SDK --> MW : HTTPS + x-api-key
+META --> MW : webhook\nHMAC-SHA256
+MW --> RT
+RT --> SV
+SV --> PG : Prisma
+SV --> RD : enqueue job /\npublish event
+RD --> WK : jobs
+WK --> PG
+RD --> SSE : subscribe
+SSE ..> SPA : text/event-stream
+WK --> META : Graph API
+WK --> GEM : LLM + embeddings
+WK --> SMTP
+SV --> RZP : payments
+@enduml

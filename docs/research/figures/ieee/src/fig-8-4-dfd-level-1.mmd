@@ -1,0 +1,31 @@
+flowchart TB
+  BU["Member"]
+  EXT["External system"]
+  P1("1.0 Authenticate")
+  D1[["D1 Users"]]
+  P8("8.0 Public API")
+  P2("2.0 Manage data")
+  D2[["D2 Contacts, CRM"]]
+  P7("7.0 Meter & bill")
+  D7[["D7 Wallet"]]
+  D8[["D8 Queues"]]
+  P4("4.0 Campaigns")
+  META["Meta Cloud API"]
+  P3("3.0 Inbound")
+  D3[["D3 Messages"]]
+  P5("5.0 Workflows")
+  P6("6.0 AI Agent")
+  BU --> P1 --- D1
+  EXT --> P8
+  P1 --> P2
+  P8 --> P2
+  P2 --- D2
+  P2 --> P7 --- D7
+  P7 --> D8 --> P4
+  P4 -->|send| META
+  META -->|webhook| P3
+  P3 --- D3
+  P3 --> P5
+  P3 --> P6
+  P5 -->|send| META
+  P6 -->|reply| META

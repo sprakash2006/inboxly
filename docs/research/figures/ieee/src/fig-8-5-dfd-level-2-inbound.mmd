@@ -1,0 +1,27 @@
+flowchart TB
+  META["Meta Cloud API"]
+  P31("3.1 Verify HMAC-SHA256")
+  P32("3.2 Enqueue")
+  D8[["D8 webhooks Queue"]]
+  P33("3.3 Per-Contact lock")
+  P34("3.4 Classify event")
+  P39("3.9 Update status")
+  P35("3.5 Store, open window")
+  D3[["D3 Messages"]]
+  P36("3.6 Opt-in / Opt-out")
+  D2[["D2 Opt-outs"]]
+  P37("3.7 Reply → Lead")
+  D6[["D6 Leads"]]
+  P38("3.8 Automation chain")
+  META -->|signed body| P31
+  P31 -->|invalid: 401| META
+  P31 -->|valid| P32 --> D8 --> P33 --> P34
+  P34 -->|status| P39
+  P34 -->|message| P35
+  P39 --> D3
+  P35 --> D3
+  P35 --> P36
+  P36 --- D2
+  P36 --> P37
+  P37 --- D6
+  P37 --> P38

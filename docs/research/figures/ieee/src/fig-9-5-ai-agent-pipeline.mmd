@@ -1,0 +1,10 @@
+flowchart TB
+  Q["Inbound question"] --> E["Embed query<br/>(768-dim)"] & L["Lexical match"]
+  E --> H["Hybrid ranking<br/>cosine + lexical"]
+  L --> H
+  E -.->|provider down| L
+  H --> P["Prompt: persona + history<br/>+ top passages"]
+  P --> G["Gemini generation"]
+  G --> X{"Escalation<br/>rule hit?"}
+  X -->|yes| HU["Hand off to Member"]
+  X -->|no| S["Send reply"]

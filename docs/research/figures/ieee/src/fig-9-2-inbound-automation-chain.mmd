@@ -1,0 +1,16 @@
+flowchart TB
+  A["Inbound Message"] --> B["Store, open window"]
+  B --> C{"START while<br/>opted out?"}
+  C -->|yes| C1["Clear Opt-out"]
+  C -->|no| D{"STOP?"}
+  D -->|yes| D1["Add Opt-out"]
+  D -->|no| E["Reply → Lead"]
+  E --> F{"Run waiting?"}
+  F -->|yes| F1["Resume Run"]
+  F -->|no| G{"Rule match?"}
+  G -->|yes| G1["Auto-reply"]
+  G -->|no| H{"Trigger?"}
+  H -->|yes| H1["Start Run"]
+  H -->|no| I{"AI Agent on?"}
+  I -->|yes| I1["AI reply"]
+  I -->|no| J["No reply"]

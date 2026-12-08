@@ -1,0 +1,80 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #333333
+skinparam componentStyle uml2
+skinparam ComponentBackgroundColor #F7F7F7
+skinparam ComponentBorderColor #222222
+skinparam PackageBorderColor #0E8C7F
+skinparam PackageFontColor #0E8C7F
+skinparam NodeBorderColor #222222
+skinparam NodeBackgroundColor #FFFFFF
+skinparam CloudBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #E6F3F1
+skinparam DatabaseBorderColor #0E8C7F
+skinparam ActorBorderColor #222222
+skinparam ParticipantBackgroundColor #F7F7F7
+skinparam ParticipantBorderColor #222222
+skinparam SequenceLifeLineBorderColor #999999
+skinparam ActivityBackgroundColor #F7F7F7
+skinparam ActivityBorderColor #222222
+skinparam ActivityDiamondBackgroundColor #E6F3F1
+skinparam ActivityDiamondBorderColor #0E8C7F
+skinparam StateBackgroundColor #F7F7F7
+skinparam StateBorderColor #222222
+skinparam ClassBackgroundColor #F7F7F7
+skinparam ClassBorderColor #222222
+skinparam ClassHeaderBackgroundColor #E6F3F1
+skinparam UsecaseBackgroundColor #E6F3F1
+skinparam UsecaseBorderColor #0E8C7F
+skinparam RectangleBorderColor #222222
+skinparam RectangleBackgroundColor #F7F7F7
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #0E8C7F
+left to right direction
+rectangle "Business member" as BU
+rectangle "Meta Cloud API" as META
+rectangle "External system" as EXT
+usecase "1.0\nAuthenticate\n& authorise" as P1
+usecase "2.0\nManage contacts,\ntemplates, CRM" as P2
+usecase "3.0\nProcess inbound\nevents" as P3
+usecase "4.0\nDispatch\ncampaigns" as P4
+usecase "5.0\nExecute\nworkflows" as P5
+usecase "6.0\nAI agent\nresponse" as P6
+usecase "7.0\nMeter\n& bill" as P7
+usecase "8.0\nPublic API &\nwebhooks" as P8
+database "D1 Users / Members" as D1
+database "D2 Contacts / Opt-outs" as D2
+database "D3 Conversations / Messages" as D3
+database "D4 Templates / Campaigns" as D4
+database "D5 Workflows / Runs" as D5
+database "D6 Leads / Deals / Tasks" as D6
+database "D7 Plans / Wallet" as D7
+database "D8 Redis queues" as D8
+BU --> P1
+P1 --> D1
+P1 --> P2
+P2 --> D2
+P2 --> D4
+P2 --> D6
+META --> P3 : webhook
+P3 --> D8
+P3 --> D3
+P3 --> P5
+P3 --> P6
+P2 --> P7 : launch
+P7 --> D7
+P7 --> P4
+P4 --> D4
+P4 --> META : send
+P5 --> D5
+P6 --> META : reply
+EXT --> P8
+P8 --> P2
+@enduml

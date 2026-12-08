@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant C as SDK
+  participant A as API
+  participant S as Redis/DB
+  participant M as Meta
+  C->>A: POST /messages
+  A->>S: limits, key hash
+  A->>A: scope, Zod
+  A->>S: claim Quota
+  A->>M: send
+  alt accepted
+    A-->>C: 200 id
+  else rejected
+    A->>S: refund
+    A-->>C: typed error
+  end

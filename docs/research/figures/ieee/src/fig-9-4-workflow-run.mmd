@@ -1,0 +1,10 @@
+flowchart TB
+  T["Trigger matched"] --> R["Create Run"]
+  R --> N["Take next step"]
+  N --> S1{"Send step?"}
+  S1 -->|yes| M["Mark, send, unmark;<br/>→ next step"]
+  S1 -->|no| S2{"Delay?"}
+  S2 -->|yes| D["WAITING until<br/>resumeAt; → next step"]
+  S2 -->|no| S3{"Wait reply?"}
+  S3 -->|yes| W["WAITING for Message;<br/>→ next step"]
+  S3 -->|no| E["Run COMPLETED"]

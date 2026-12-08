@@ -1,0 +1,22 @@
+flowchart TB
+  BU["Member / SDK"]
+  P41("4.1 Validate, estimate")
+  P42("4.2 Reserve Quota, charge")
+  D7[["D7 Wallet"]]
+  P43("4.3 Enqueue / schedule")
+  D8[["D8 campaigns Queue"]]
+  P44("4.4 Claim Recipient")
+  D2[["D2 Opt-outs"]]
+  P45("4.5 Build payload")
+  P46("4.6 Send, ≥250 ms apart")
+  META["Meta Cloud API"]
+  P47("4.7 Record, retry, refund")
+  D4[["D4 Recipients"]]
+  BU --> P41 --> P42
+  P42 --- D7
+  P42 --> P43 --> D8 --> P44
+  P44 --- D2
+  P44 --> P45 --> P46 --> META
+  META -->|result| P47
+  P47 --- D4
+  P47 -.->|retry| D8

@@ -1,0 +1,133 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #333333
+skinparam componentStyle uml2
+skinparam ComponentBackgroundColor #F7F7F7
+skinparam ComponentBorderColor #222222
+skinparam PackageBorderColor #0E8C7F
+skinparam PackageFontColor #0E8C7F
+skinparam NodeBorderColor #222222
+skinparam NodeBackgroundColor #FFFFFF
+skinparam CloudBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #E6F3F1
+skinparam DatabaseBorderColor #0E8C7F
+skinparam ActorBorderColor #222222
+skinparam ParticipantBackgroundColor #F7F7F7
+skinparam ParticipantBorderColor #222222
+skinparam SequenceLifeLineBorderColor #999999
+skinparam ActivityBackgroundColor #F7F7F7
+skinparam ActivityBorderColor #222222
+skinparam ActivityDiamondBackgroundColor #E6F3F1
+skinparam ActivityDiamondBorderColor #0E8C7F
+skinparam StateBackgroundColor #F7F7F7
+skinparam StateBorderColor #222222
+skinparam ClassBackgroundColor #F7F7F7
+skinparam ClassBorderColor #222222
+skinparam ClassHeaderBackgroundColor #E6F3F1
+skinparam UsecaseBackgroundColor #E6F3F1
+skinparam UsecaseBorderColor #0E8C7F
+skinparam RectangleBorderColor #222222
+skinparam RectangleBackgroundColor #F7F7F7
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #0E8C7F
+hide circle
+hide methods
+left to right direction
+entity User {
+  id
+  email
+  passwordHash
+  googleId
+}
+entity WorkspaceMember {
+  userId
+  workspaceId
+  role
+}
+entity Workspace {
+  id
+  name
+  plan
+}
+entity Contact {
+  id
+  workspaceId
+  name, phoneNumber, email
+  tags, optedOut
+}
+entity Conversation {
+  id
+  workspaceId, contactId
+  waNumberId, status
+  lastInboundAt
+}
+entity Message {
+  id
+  conversationId
+  direction, type, status
+  metaMessageId
+}
+entity Template {
+  id
+  workspaceId
+  name, category
+  components, status
+}
+entity Campaign {
+  id
+  workspaceId, templateId
+  status, sent, delivered
+  read, failed
+}
+entity CampaignRecipient {
+  id
+  campaignId, contactId
+  status, retryCount
+}
+entity Lead {
+  id
+  workspaceId, contactId
+  status, score
+}
+entity Deal {
+  id
+  leadId, contactId
+  stage, value
+}
+entity Workflow {
+  id
+  workspaceId
+  nodes, isActive
+}
+entity WorkflowRun {
+  id
+  workflowId, contactId
+  status, cursor, resumeAt
+}
+entity ApiKey {
+  id
+  workspaceId
+  keyHash, scopes
+}
+User ||--o{ WorkspaceMember
+Workspace ||--o{ WorkspaceMember
+Workspace ||--o{ Contact
+Workspace ||--o{ Template
+Workspace ||--o{ Workflow
+Workspace ||--o{ ApiKey
+Contact ||--o{ Conversation
+Conversation ||--o{ Message
+Template ||--o{ Campaign
+Campaign ||--o{ CampaignRecipient
+Contact ||--o{ CampaignRecipient
+Contact ||--o{ Lead
+Lead |o--o| Deal
+Workflow ||--o{ WorkflowRun
+@enduml

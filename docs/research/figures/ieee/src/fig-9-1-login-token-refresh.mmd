@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant B as Browser
+  participant A as API
+  participant S as DB/Redis
+  B->>A: login
+  A->>S: limits, find User
+  A->>A: bcrypt compare
+  alt valid
+    A->>S: store token hash
+    A-->>B: JWT 15 min + refresh 7 d
+  else invalid
+    A->>S: count failure
+    A-->>B: 401
+  end
+  B->>A: refresh
+  A->>S: rotate, family check
+  A-->>B: new token pair

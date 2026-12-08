@@ -1,0 +1,6 @@
+{ "theme": "neutral",
+  "themeVariables": { "fontSize": "15px", "fontFamily": "Times New Roman, serif" },
+  "flowchart": { "nodeSpacing": 18, "rankSpacing": 24, "wrappingWidth": 130, "padding": 5 },
+  "sequence": { "actorMargin": 12, "boxMargin": 5, "messageMargin": 18, "width": 80, "wrap": true, "mirrorActors": false, "noteMargin": 6 },
+  "state": { "nodeSpacing": 18, "rankSpacing": 24 },
+  "xyChart": { "width": 360, "height": 460 } }

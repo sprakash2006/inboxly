@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #333333
+skinparam componentStyle uml2
+skinparam ComponentBackgroundColor #F7F7F7
+skinparam ComponentBorderColor #222222
+skinparam PackageBorderColor #0E8C7F
+skinparam PackageFontColor #0E8C7F
+skinparam NodeBorderColor #222222
+skinparam NodeBackgroundColor #FFFFFF
+skinparam CloudBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #E6F3F1
+skinparam DatabaseBorderColor #0E8C7F
+skinparam ActorBorderColor #222222
+skinparam ParticipantBackgroundColor #F7F7F7
+skinparam ParticipantBorderColor #222222
+skinparam SequenceLifeLineBorderColor #999999
+skinparam ActivityBackgroundColor #F7F7F7
+skinparam ActivityBorderColor #222222
+skinparam ActivityDiamondBackgroundColor #E6F3F1
+skinparam ActivityDiamondBorderColor #0E8C7F
+skinparam StateBackgroundColor #F7F7F7
+skinparam StateBorderColor #222222
+skinparam ClassBackgroundColor #F7F7F7
+skinparam ClassBorderColor #222222
+skinparam ClassHeaderBackgroundColor #E6F3F1
+skinparam UsecaseBackgroundColor #E6F3F1
+skinparam UsecaseBorderColor #0E8C7F
+skinparam RectangleBorderColor #222222
+skinparam RectangleBackgroundColor #F7F7F7
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #0E8C7F
+start
+:Validate campaign and estimate cost;
+:Reserve plan quota, charge wallet once;
+:Enqueue launch job (or schedule);
+repeat
+  :Claim next recipient atomically\n(PENDING to SENDING);
+  if (Contact opted out?) then (yes)
+    :Mark SKIPPED (not charged);
+  else (no)
+    :Build template payload\n(contact fields or CSV variables);
+    :Send via Graph API;
+    if (Meta accepted?) then (yes)
+      :Mark SENT, store message id;
+    elseif (Retryable error?) then (yes)
+      :Mark RETRYING, re-enqueue;
+    else (rejected)
+      :Mark FAILED, refund;
+    endif
+  endif
+  :Wait at least 250 ms;
+repeat while (Recipients left and not paused?) is (yes)
+->no;
+:Mark campaign COMPLETED;
+stop
+@enduml

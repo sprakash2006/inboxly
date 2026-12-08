@@ -1,0 +1,19 @@
+flowchart TB
+  CL["Clients<br/>browser SPA · SDK app"]
+  META["Meta Cloud API"]
+  MW["Express middleware<br/>auth · limits · RBAC · Zod"]
+  SV["Routers → Services"]
+  PG[("PostgreSQL")]
+  RD[("Redis")]
+  WK["8 BullMQ Workers"]
+  EX["Gemini · SMTP<br/>Razorpay"]
+  CL -->|REST| MW
+  META -->|webhook| MW
+  MW --> SV
+  SV --> PG
+  SV -->|enqueue| RD
+  RD -.->|SSE| CL
+  RD --> WK
+  WK --> PG
+  WK -->|send| META
+  WK --> EX

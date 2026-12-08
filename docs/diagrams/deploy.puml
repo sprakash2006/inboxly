@@ -1,0 +1,64 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #333333
+skinparam componentStyle uml2
+skinparam ComponentBackgroundColor #F7F7F7
+skinparam ComponentBorderColor #222222
+skinparam PackageBorderColor #0E8C7F
+skinparam PackageFontColor #0E8C7F
+skinparam NodeBorderColor #222222
+skinparam NodeBackgroundColor #FFFFFF
+skinparam CloudBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #E6F3F1
+skinparam DatabaseBorderColor #0E8C7F
+skinparam ActorBorderColor #222222
+skinparam ParticipantBackgroundColor #F7F7F7
+skinparam ParticipantBorderColor #222222
+skinparam SequenceLifeLineBorderColor #999999
+skinparam ActivityBackgroundColor #F7F7F7
+skinparam ActivityBorderColor #222222
+skinparam ActivityDiamondBackgroundColor #E6F3F1
+skinparam ActivityDiamondBorderColor #0E8C7F
+skinparam StateBackgroundColor #F7F7F7
+skinparam StateBorderColor #222222
+skinparam ClassBackgroundColor #F7F7F7
+skinparam ClassBorderColor #222222
+skinparam ClassHeaderBackgroundColor #E6F3F1
+skinparam UsecaseBackgroundColor #E6F3F1
+skinparam UsecaseBorderColor #0E8C7F
+skinparam RectangleBorderColor #222222
+skinparam RectangleBackgroundColor #F7F7F7
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #0E8C7F
+left to right direction
+node "Business user\n(browser)" as B
+node "Client application\n(inboxly SDK)" as C
+cloud "Meta WhatsApp\nCloud API" as M
+node "Render web service: Node.js 22" as R {
+  [Express API\n+ built React SPA] as A
+  [8 BullMQ workers] as W
+}
+database "Supabase PostgreSQL\n(pooler :6543)" as S
+database "Upstash Redis\n(rediss:// TLS)" as U
+cloud "Google Gemini" as G
+cloud "Gmail SMTP\n:587 STARTTLS" as E
+cloud "npm registry\npackage: inboxly" as N
+B --> A : HTTPS 443
+C --> A : HTTPS 443
+M --> A : HTTPS webhook
+A --> S : TLS
+W --> S : TLS
+A --> U : TLS
+W --> U : TLS
+W --> M : HTTPS Graph API
+W --> G : HTTPS
+W --> E : SMTP
+C ..> N : npm install
+@enduml

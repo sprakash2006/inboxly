@@ -1,0 +1,19 @@
+flowchart TB
+  C["Browser · SDK app"]
+  M["Meta Cloud API"]
+  subgraph R["Render web service"]
+    direction TB
+    A["Express API<br/>+ static SPA"]
+    W["8 BullMQ Workers"]
+    A --- W
+  end
+  S[("Supabase<br/>PostgreSQL")]
+  U[("Upstash Redis")]
+  G["Google Gemini"]
+  C -->|HTTPS| A
+  M -->|HTTPS| A
+  W -->|HTTPS| M
+  R -->|TLS| S
+  R -->|TLS| U
+  R -->|HTTPS| G
+  S ~~~ U ~~~ G

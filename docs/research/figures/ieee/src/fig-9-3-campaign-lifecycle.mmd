@@ -1,0 +1,13 @@
+stateDiagram-v2
+  direction TB
+  [*] --> DRAFT
+  DRAFT --> SCHEDULED: launch(at)
+  DRAFT --> RUNNING: launch()
+  SCHEDULED --> RUNNING: time reached
+  RUNNING --> PAUSED: pause
+  PAUSED --> RUNNING: resume
+  RUNNING --> COMPLETED: all settled
+  RUNNING --> FAILED: fatal error
+  COMPLETED --> [*]
+  FAILED --> [*]
+  note right of DRAFT: cancel() from DRAFT,\nSCHEDULED, RUNNING or\nPAUSED → CANCELLED

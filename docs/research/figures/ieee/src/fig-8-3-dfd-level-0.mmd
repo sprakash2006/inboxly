@@ -1,0 +1,17 @@
+flowchart TB
+  CU["Contact"]
+  META["Meta Cloud API"]
+  P0("0 · Inboxly Platform")
+  BU["Business Member"]
+  PAY["Razorpay"]
+  EXT["External system"]
+  LLM["Google Gemini"]
+  CU <-->|Messages| META
+  META <-->|webhooks ⇅ sends| P0
+  P0 <-->|config ⇅ dashboards| BU
+  BU -->|payment| PAY
+  PAY -->|payment event| P0
+  P0 <-->|API calls ⇅ responses| EXT
+  P0 <-->|prompts ⇅ text, vectors| LLM
+  BU ~~~ EXT
+  PAY ~~~ LLM

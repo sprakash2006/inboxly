@@ -1,0 +1,64 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #333333
+skinparam componentStyle uml2
+skinparam ComponentBackgroundColor #F7F7F7
+skinparam ComponentBorderColor #222222
+skinparam PackageBorderColor #0E8C7F
+skinparam PackageFontColor #0E8C7F
+skinparam NodeBorderColor #222222
+skinparam NodeBackgroundColor #FFFFFF
+skinparam CloudBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #E6F3F1
+skinparam DatabaseBorderColor #0E8C7F
+skinparam ActorBorderColor #222222
+skinparam ParticipantBackgroundColor #F7F7F7
+skinparam ParticipantBorderColor #222222
+skinparam SequenceLifeLineBorderColor #999999
+skinparam ActivityBackgroundColor #F7F7F7
+skinparam ActivityBorderColor #222222
+skinparam ActivityDiamondBackgroundColor #E6F3F1
+skinparam ActivityDiamondBorderColor #0E8C7F
+skinparam StateBackgroundColor #F7F7F7
+skinparam StateBorderColor #222222
+skinparam ClassBackgroundColor #F7F7F7
+skinparam ClassBorderColor #222222
+skinparam ClassHeaderBackgroundColor #E6F3F1
+skinparam UsecaseBackgroundColor #E6F3F1
+skinparam UsecaseBorderColor #0E8C7F
+skinparam RectangleBorderColor #222222
+skinparam RectangleBackgroundColor #F7F7F7
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #0E8C7F
+autonumber
+participant "Browser" as B
+participant "Express API" as A
+database "PostgreSQL" as DB
+database "Redis" as R
+B -> A : POST /auth/login {email, password}
+A -> R : check failure counters (IP, email)
+A -> DB : find user by email
+A -> A : bcrypt.compare\n(dummy hash if no user)
+alt credentials valid
+  A -> DB : store SHA-256 hash of refresh token
+  A --> B : access JWT (15 min) + refresh token (7 days)
+else invalid
+  A -> R : increment failure counters
+  A --> B : 401 invalid credentials
+end
+== access token expires ==
+B -> A : POST /auth/refresh {refreshToken}
+A -> DB : verify hash, revoke old token
+alt token already rotated (reuse detected)
+  A -> DB : revoke whole token family
+  A --> B : 401, sign in again
+else valid
+  A --> B : new access JWT + new refresh token
+end
+@enduml

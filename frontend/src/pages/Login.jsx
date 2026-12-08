@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { I } from '../components/Icons.jsx';
 import { Btn } from '../components/Btn.jsx';
 import { navigate } from '../App.jsx';
+import { validateEmail, validatePassword } from '../lib/validation.js';
 
 const OAUTH_ERROR_MESSAGES = {
   denied: 'Google sign-in was cancelled.',
@@ -29,7 +30,10 @@ export default function Login({ onNav, mode = 'login' }) {
   const submit = async e => {
     e.preventDefault();
     if (!form.email || !form.password || (isRegister && !form.name)) { setErrMsg('Please fill in all fields.'); setStatus('error'); return; }
-    if (isRegister && form.password.length < 8) { setErrMsg('Password must be at least 8 characters.'); setStatus('error'); return; }
+    const emailError = validateEmail(form.email);
+    if (emailError) { setErrMsg(emailError); setStatus('error'); return; }
+    const passwordError = isRegister ? validatePassword(form.password) : null;
+    if (passwordError) { setErrMsg(passwordError); setStatus('error'); return; }
     setStatus('loading');
     try {
       // Sign-up lives on its own screen (Register.jsx), which runs the
@@ -187,13 +191,13 @@ export default function Login({ onNav, mode = 'login' }) {
             {isRegister && (
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--t1)', marginBottom: '7px' }}>Full name</label>
-                <input type="text" name="name" placeholder="Jane Doe" value={form.name} onChange={change}
+                <input type="text" name="name" maxLength={100} placeholder="Jane Doe" value={form.name} onChange={change}
                   style={inp(focusName)} onFocus={() => setFocusName(true)} onBlur={() => setFocusName(false)} required />
               </div>
             )}
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--t1)', marginBottom: '7px' }}>Email address</label>
-              <input type="email" name="email" placeholder="you@company.com" value={form.email} onChange={change}
+              <input type="email" name="email" maxLength={254} autoComplete="email" placeholder="you@company.com" value={form.email} onChange={change}
                 style={inp(focusEmail)} onFocus={() => setFocusEmail(true)} onBlur={() => setFocusEmail(false)} required />
             </div>
 
@@ -203,7 +207,7 @@ export default function Login({ onNav, mode = 'login' }) {
                 <a href="/forgot-password" onClick={(e) => { e.preventDefault(); navigate('/forgot-password'); }} style={{ fontSize: '12px', color: 'var(--green)', textDecoration: 'none', fontWeight: 500 }}>Forgot password?</a>
               </div>
               <div style={{ position: 'relative' }}>
-                <input type={showPass ? 'text' : 'password'} name="password" placeholder="Enter your password" value={form.password} onChange={change}
+                <input type={showPass ? 'text' : 'password'} name="password" maxLength={128} autoComplete={isRegister ? "new-password" : "current-password"} placeholder="Enter your password" value={form.password} onChange={change}
                   style={{ ...inp(focusPass), paddingRight: '44px' }}
                   onFocus={() => setFocusPass(true)} onBlur={() => setFocusPass(false)} required />
                 <button aria-label={showPass ? 'Hide password' : 'Show password'} type="button" onClick={() => setShowPass(!showPass)}

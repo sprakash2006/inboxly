@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { I } from '../components/Icons.jsx';
 import { Btn } from '../components/Btn.jsx';
 import { ListPager } from '../components/ListPager.jsx';
-import { wFetch } from '../lib/api.js';
+import { wFetch, readApiJson } from '../lib/api.js';
 import MobileNavButton from '../components/MobileNavButton.jsx';
 import { Avatar } from '../components/Avatar.jsx';
 import { notify, confirmDialog } from '../components/Feedback.jsx';
@@ -44,9 +44,9 @@ const Modal = ({ title, onClose, children, footer, width = 540 }) => (
   </div>
 );
 
-const FInput = ({ value, onChange, placeholder, type = 'text', onKeyDown }) => (
+const FInput = ({ value, onChange, placeholder, type = 'text', onKeyDown, maxLength = 254 }) => (
   <input
-    type={type} value={value} onChange={onChange} placeholder={placeholder} onKeyDown={onKeyDown}
+    type={type} value={value} onChange={onChange} placeholder={placeholder} onKeyDown={onKeyDown} maxLength={maxLength}
     style={{ width:'100%', padding:'9px 12px', borderRadius:8, background:'rgba(15,23,42,0.04)', border:'1px solid var(--bd)', color:'var(--t1)', fontSize:13, fontFamily:"'Manrope',sans-serif", outline:'none', boxSizing:'border-box' }}
     onFocus={e => e.target.style.borderColor='var(--gbd)'}
     onBlur={e => e.target.style.borderColor='var(--bd)'} />
@@ -63,9 +63,11 @@ const FLabel = ({ children, required }) => (
 const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
 function contactFormError({ name, phone, email }) {
   if (!name.trim()) return 'Name is required.';
+  if (name.trim().length > 120) return 'Name must be at most 120 characters.';
   if (!phone.trim() && !email.trim()) return 'Add a phone number or an email address (at least one).';
-  if (phone.trim() && phone.replace(/\D/g, '').length < 7) return 'Enter a full phone number with country code, e.g. +91 9876543210.';
-  if (email.trim() && !EMAIL_RE.test(email.trim())) return 'Enter a valid email address.';
+  if (phone.trim() && !/^[0-9+\-\s().]+$/.test(phone.trim())) return 'A phone number can only contain digits, spaces and + - ( ).';
+  if (phone.trim() && (phone.replace(/\D/g, '').length < 7 || phone.replace(/\D/g, '').length > 15)) return 'Enter a full phone number with country code, e.g. +91 9876543210.';
+  if (email.trim() && (email.trim().length > 254 || !EMAIL_RE.test(email.trim()))) return 'Enter a valid email address.';
   return null;
 }
 
@@ -110,7 +112,7 @@ const ManualTab = ({ onSaved }) => {
         method:'POST',
         body: JSON.stringify({ name: name.trim(), phoneNumber: phone.trim() || null, email: email.trim() || null, tags }),
       });
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (!res.ok) { setErr(data.error || `Error ${res.status}`); return; }
       setName(''); setPhone(''); setEmail(''); setTags('');
       onSaved?.(data);
@@ -161,7 +163,7 @@ const CsvTab = ({ onSaved }) => {
       // wFetch leaves Content-Type to the browser for FormData (multipart
       // boundary) and refreshes an expired access token like every other call.
       const res = await wFetch('/contacts/import', { method:'POST', body: fd });
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (!res.ok) { setErr(data.error || `Error ${res.status}`); return; }
       setResult(data);
       onSaved?.();
@@ -341,7 +343,7 @@ const EditContactDialog = ({ contact, onClose, onSaved }) => {
         method:'PATCH',
         body: JSON.stringify({ name: name.trim(), phoneNumber: phone.trim() || null, email: email.trim() || null, tags }),
       });
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (!res.ok) { setErr(data.error || `Error ${res.status}`); return; }
       onSaved?.(data);
     } catch (e) {
@@ -385,7 +387,7 @@ const DeleteContactModal = ({ contact, onClose, onDeleted }) => {
     try {
       const res = await wFetch(`/contacts/${contact.id}`, { method: 'DELETE' });
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
+        const data = await readApiJson(res).catch(() => ({}));
         setErr(data.error || `Error ${res.status}`);
         return;
       }
@@ -541,7 +543,7 @@ const CreateClusterModal = ({ cluster = null, onClose, onSaved }) => {
           contactIds: Array.from(selectedIds),
         }),
       });
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (!res.ok) {
         setErr(data.error || `Error ${res.status}`);
         return;
@@ -739,7 +741,7 @@ export default function ContactsView() {
     try {
       const res = await wFetch(`/clusters/${c.id}`, { method: 'DELETE' });
       if (!res.ok) {
-        const d = await res.json().catch(() => ({}));
+        const d = await readApiJson(res).catch(() => ({}));
         throw new Error(d.error || 'Could not delete this cluster');
       }
       if (selectedCluster === c.id) setSelectedCluster('');

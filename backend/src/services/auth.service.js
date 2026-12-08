@@ -174,7 +174,7 @@ function refreshRejected(message, code) {
 export async function refresh(token) {
   let payload;
   try {
-    payload = jwt.verify(token, env.JWT_REFRESH_SECRET);
+    payload = jwt.verify(token, env.JWT_REFRESH_SECRET, { algorithms: ['HS256'] });
   } catch {
     throw refreshRejected('Invalid refresh token');
   }

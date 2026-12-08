@@ -45,11 +45,23 @@ function meaningfulText(schema, label = 'This field') {
 // they were four separate copies of ['ADMIN', 'CLIENT'].
 const workspaceRole = () => z.enum(['VIEWER', 'AGENT', 'CLIENT', 'ADMIN']);
 
+// One password rule for every place a password is chosen: sign-up, reset and
+// change. Sign-up and reset used to accept "aaaaaaaa" while change-password
+// demanded a letter and a number.
+const strongPassword = (label = 'Password') => z.string()
+  .min(8, `${label} must be at least 8 characters`)
+  .max(128, `${label} must be at most 128 characters`)
+  .regex(/\p{L}/u, `${label} must include at least one letter`)
+  .regex(/[0-9]/, `${label} must include at least one number`);
+
+// Every email field: trimmed, lower-cased, at most 254 characters (RFC 5321).
+const emailField = (msg = 'Valid email required') => z.string().trim().max(254, 'Email must be at most 254 characters').email(msg).transform((v) => v.toLowerCase());
+
 export const authSchemas = {
   register: z.object({
     name: meaningfulText(z.string().trim().min(1, 'Name is required').max(100), 'Name'),
-    email: z.string().trim().email('Valid email required').max(254),
-    password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+    email: emailField(),
+    password: strongPassword(),
     // Accepted for backwards compatibility and deliberately not honoured: a
     // self-registered user gets no workspace at all until they create one
     // (which makes them ADMIN of it) or accept an invite (which sets the role
@@ -59,30 +71,40 @@ export const authSchemas = {
   }),
   signupStart: z.object({
     name: meaningfulText(z.string().trim().min(1, 'Name is required').max(100), 'Name'),
-    email: z.string().trim().email('Valid email required').max(254),
-    password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+    email: emailField(),
+    password: strongPassword(),
   }),
   signupVerify: z.object({
-    email: z.string().trim().email('Valid email required'),
+    email: emailField(),
     code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code'),
     // Inert, as in `register` above.
     role: workspaceRole().default('CLIENT'),
     inviteToken: z.string().trim().min(1).optional(),
   }),
-  signupResend: z.object({ email: z.string().trim().email('Valid email required') }),
+  signupResend: z.object({ email: emailField() }),
   login: z.object({
-    email: z.string().trim().email('Valid email required'),
-    password: z.string().min(1, 'Password is required'),
+    email: emailField(),
+    password: z.string().min(1, 'Password is required').max(128, 'Password must be at most 128 characters'),
   }),
   // A browser may carry this in the HttpOnly refresh cookie. Keep the body
   // token accepted for existing SPA/API clients during the gradual migration.
   refresh: z.object({ refreshToken: z.string().min(1).optional() }),
-  forgotPassword: z.object({ email: z.string().trim().email('Valid email required') }),
+  forgotPassword: z.object({ email: emailField() }),
   resetPassword: z.object({
-    email: z.string().trim().email('Valid email required'),
+    email: emailField(),
     code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code'),
-    newPassword: z.string().min(8, 'Password must be at least 8 characters').max(128),
+    newPassword: strongPassword(),
   }),
+};
+
+// Support tickets: the categories SupportView offers. category used to be
+// stored as whatever string the client sent.
+export const supportSchemas = {
+  create: z.object({
+    subject: meaningfulText(z.string().trim().min(1, 'Subject is required').max(200, 'Subject must be at most 200 characters'), 'Subject'),
+    message: meaningfulText(z.string().trim().min(1, 'Message is required').max(4000, 'Message must be at most 4000 characters'), 'Message'),
+    category: z.enum(['GENERAL', 'BILLING', 'TECHNICAL', 'BUG', 'FEATURE']).default('GENERAL'),
+  }).strict(),
 };
 
 export const workspaceSchemas = {
@@ -222,28 +244,32 @@ export const campaignSchemas = {
   }),
 };
 
+// Custom field values: at most 100 fields, each value at most 1,000 characters.
+const customFieldValues = z.record(z.string().max(100), z.union([z.string().max(1000), z.number().finite(), z.null()]))
+  .refine((v) => Object.keys(v).length <= 100, { message: 'At most 100 custom fields' });
+
 export const contactSchemas = {
   // Name is required, and so is a way to reach the contact: a phone number,
   // an email address, or both.
   create: z.object({
     name: z.string().trim().min(1, 'Name is required').max(120),
     phoneNumber: z.union([z.string().trim().min(6, 'Phone number must have at least 6 digits').max(20), z.literal(''), z.null()]).optional().transform((v) => (v ? v : null)),
-    email: z.union([z.string().trim().email('Enter a valid email address'), z.literal(''), z.null()]).optional().transform((v) => (v ? v : null)),
+    email: z.union([z.string().trim().max(254, 'Email must be at most 254 characters').email('Enter a valid email address'), z.literal(''), z.null()]).optional().transform((v) => (v ? v : null)),
     tags: z.array(z.string().trim().max(50)).max(30).optional().default([]),
     // Shape only. The keys and value types are checked against the workspace's
     // own field definitions in workspaceCustomFields.service.js#validateCustomFields ΓÇö
     // a schema here could not know what fields this workspace has.
-    customFields: z.record(z.union([z.string(), z.number(), z.null()])).optional(),
+    customFields: customFieldValues.optional(),
   }).refine((c) => c.phoneNumber || c.email, { message: 'Add a phone number or an email address', path: ['phoneNumber'] }),
   // Clearing the phone or email is allowed here; the service refuses an
   // update that would leave the contact with neither.
   update: z.object({
     name: z.string().trim().min(1, 'Name is required').max(120).optional(),
     phoneNumber: z.union([z.string().trim().min(6, 'Phone number must have at least 6 digits').max(20), z.literal(''), z.null()]).optional().transform((v) => (v === '' ? null : v)),
-    email: z.union([z.string().trim().email('Enter a valid email address'), z.literal(''), z.null()]).optional().transform((v) => (v === '' ? null : v)),
+    email: z.union([z.string().trim().max(254, 'Email must be at most 254 characters').email('Enter a valid email address'), z.literal(''), z.null()]).optional().transform((v) => (v === '' ? null : v)),
     tags: z.array(z.string().trim().max(50)).max(30).optional(),
     optedOut: z.boolean().optional(),
-    customFields: z.record(z.union([z.string(), z.number(), z.null()])).optional(),
+    customFields: customFieldValues.optional(),
   }).strict(),
 };
 
@@ -409,7 +435,7 @@ export const whatsappFormSchemas = {
 
 export const memberSchemas = {
   invite: z.object({
-    email: z.string().trim().email(),
+    email: emailField('Enter a valid email address'),
     role: workspaceRole().default('CLIENT'),
   }),
   updateRole: z.object({ role: workspaceRole() }),
@@ -480,7 +506,7 @@ export const settingsSchemas = {
 
 export const invitationSchemas = {
   create: z.object({
-    email: z.string().trim().email(),
+    email: emailField('Enter a valid email address'),
     role: workspaceRole().default('CLIENT'),
   }),
   // A shareable link takes no address. maxUses caps how many people can join
@@ -495,7 +521,7 @@ const phone = z.string().trim().max(30).regex(/^[0-9+\-\s()]{6,30}$/, 'Enter a v
 
 export const userSchemas = {
   updateProfile: z.object({
-    name: z.string().trim().min(1, 'Name is required').max(100).optional(),
+    name: meaningfulText(z.string().trim().min(1, 'Name is required').max(100), 'Name').optional(),
     phone: z.union([phone, z.literal('')]).optional(),
     jobTitle: z.union([z.string().trim().max(100), z.literal('')]).optional(),
     company: z.union([z.string().trim().max(100), z.literal('')]).optional(),
@@ -503,10 +529,8 @@ export const userSchemas = {
     language: z.union([z.string().trim().max(60), z.literal('')]).optional(),
   }).strict(),
   changePassword: z.object({
-    currentPassword: z.string().min(1, 'Current password is required'),
-    newPassword: z.string().min(8, 'Password must be at least 8 characters').max(128)
-      .regex(/[a-zA-Z]/, 'Password must include at least one letter')
-      .regex(/[0-9]/, 'Password must include at least one number'),
+    currentPassword: z.string().min(1, 'Current password is required').max(128),
+    newPassword: strongPassword(),
   }).refine((v) => v.newPassword !== v.currentPassword, {
     message: 'New password must be different from your current password',
     path: ['newPassword'],

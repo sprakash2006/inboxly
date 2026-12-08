@@ -283,6 +283,9 @@ export async function captureLead(widget, { visitorKey, fields = {}, pageUrl } =
   const phone = values.phone || values.phoneNumber || '';
   if (!phone) fail('A phone number is required to save this lead.');
   if (!contactsService.isValidPhone(phone)) fail('That phone number does not look valid.');
+  // The widget's fields are free text, so the email is checked before anything
+  // is saved (the same rule as contacts.service.js).
+  if (values.email && (values.email.length > 254 || !/^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(values.email))) fail('That email address does not look valid.');
 
   const session = await loadSession(widget, visitorKey, { pageUrl });
   const { phoneNumber: normalised, country } = await contactsService.resolveContactPhone(widget.workspaceId, phone);

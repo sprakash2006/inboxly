@@ -47,7 +47,7 @@ export async function authenticate(req, res, next) {
 
   let payload;
   try {
-    payload = jwt.verify(token, env.JWT_ACCESS_SECRET);
+    payload = jwt.verify(token, env.JWT_ACCESS_SECRET, { algorithms: ['HS256'] });
   } catch {
     return res.status(401).json({ error: 'Invalid or expired token' });
   }
@@ -79,7 +79,7 @@ export function authenticateOptional(req, res, next) {
   const token = accessTokenFromRequest(req);
   if (!token) return next();
   try {
-    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET);
+    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET, { algorithms: ['HS256'] });
     req.user = userFromPayload(payload);
   } catch {
     // An expired or malformed token is not an error here — there is simply

@@ -23,9 +23,11 @@ export const FLabel = ({ children, required }) => (
   </label>
 );
 
-export const FInput = ({ value, onChange, placeholder, type = 'text', onKeyDown, onFocus, onBlur, disabled, min, max, step, ...rest }) => (
+// Text fields default to a length cap so nothing unbounded reaches the API;
+// a caller with a tighter (or looser) server limit passes its own maxLength.
+export const FInput = ({ value, onChange, placeholder, type = 'text', onKeyDown, onFocus, onBlur, disabled, min, max, step, maxLength = 500, ...rest }) => (
   <input
-    type={type} value={value ?? ''} onChange={onChange} placeholder={placeholder}
+    type={type} value={value ?? ''} onChange={onChange} placeholder={placeholder} maxLength={maxLength}
     onKeyDown={onKeyDown} disabled={disabled} min={min} max={max} step={step}
     style={{ ...fieldStyle, opacity: disabled ? .6 : 1 }}
     onFocus={focusRing(onFocus)} onBlur={blurRing(onBlur)}
@@ -48,9 +50,9 @@ export const FSelect = ({ value, onChange, options = [], children, disabled, pla
   </select>
 );
 
-export const FTextarea = ({ value, onChange, placeholder, rows = 4, disabled, onFocus, onBlur, ...rest }) => (
+export const FTextarea = ({ value, onChange, placeholder, rows = 4, disabled, onFocus, onBlur, maxLength = 5000, ...rest }) => (
   <textarea
-    value={value ?? ''} onChange={onChange} placeholder={placeholder} rows={rows} disabled={disabled}
+    value={value ?? ''} onChange={onChange} placeholder={placeholder} rows={rows} disabled={disabled} maxLength={maxLength}
     style={{ ...fieldStyle, resize: 'vertical', lineHeight: 1.5, opacity: disabled ? .6 : 1 }}
     onFocus={focusRing(onFocus)} onBlur={blurRing(onBlur)}
     {...rest} />

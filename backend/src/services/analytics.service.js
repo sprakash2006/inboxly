@@ -41,7 +41,7 @@ export async function getHomeStats(workspaceId) {
     openConversations, unread, totalContacts,
   ] = await Promise.all([
     prisma.waNumber.count({ where: { workspaceId } }),
-    prisma.waNumber.count({ where: { workspaceId, status: 'ACTIVE' } }),
+    prisma.waNumber.count({ where: { workspaceId, status: { in: ['ACTIVE', 'CONNECTED'] } } }), // Meta's refresh stores CONNECTED; both can send
     // Same ordering as the numbers list, so the card shows the number the
     // Number Setup page lists first.
     prisma.waNumber.findFirst({
